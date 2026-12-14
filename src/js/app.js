@@ -49,9 +49,8 @@
 
     const source = value;
     const finiteNumber = (candidate, fallback, min, max) => {
-      const number = Number(candidate);
-      if (!Number.isFinite(number)) return fallback;
-      return Math.min(max, Math.max(min, number));
+      if (typeof candidate !== 'number' || !Number.isFinite(candidate)) return fallback;
+      return Math.min(max, Math.max(min, candidate));
     };
     const allowedSpecies = Object.prototype.hasOwnProperty.call(SPECIES_DATA, source.species)
       ? source.species
