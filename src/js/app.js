@@ -453,6 +453,39 @@
     runArenaBattle('Arena Local:');
   };
 
+  function initPwaStatus() {
+    const badge = document.getElementById('offline-status');
+    const updateStatus = () => {
+      if (!badge) return;
+      const offline = !navigator.onLine;
+      badge.textContent = offline ? 'SIN CONEXIÓN' : 'EN LÍNEA';
+      badge.dataset.state = offline ? 'offline' : 'online';
+    };
+
+    window.addEventListener('online', updateStatus);
+    window.addEventListener('offline', updateStatus);
+    updateStatus();
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js')
+        .then(() => {
+          if (badge) badge.dataset.pwa = 'ready';
+        })
+        .catch(() => {
+          if (badge) badge.dataset.pwa = 'unavailable';
+        });
+    }
+  }
+
+  // Accesibilidad: permite acariciar la mascota con Enter o barra espaciadora.
+  const petMover = document.getElementById('pet-mover');
+  petMover.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      petMover.click();
+    }
+  });
+
   // Desgaste natural cada 20 segundos para que las barras bajen y cambie el estado a triste si lo descuidas
   setInterval(() => {
     state.hunger = Math.max(0, state.hunger - 2);
@@ -466,5 +499,6 @@
     render();
   }, 20000);
 
+  initPwaStatus();
   render();
 })();
