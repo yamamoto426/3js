@@ -40,20 +40,55 @@
     if (window.pet3d) window.pet3d.play(nombre);
   }
 
+  // Normaliza los datos persistidos: localStorage puede estar vacío,
+  // corrupto o contener valores manipulados por el propio navegador.
+  function sanitizeState(value) {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) {
+      return { ...DEFAULT_STATE };
+    }
+
+    const source = value;
+    const finiteNumber = (candidate, fallback, min, max) => {
+      const number = Number(candidate);
+      if (!Number.isFinite(number)) return fallback;
+      return Math.min(max, Math.max(min, number));
+    };
+    const allowedSpecies = Object.prototype.hasOwnProperty.call(SPECIES_DATA, source.species)
+      ? source.species
+      : DEFAULT_STATE.species;
+    const allowedMoods = ['normal', 'happy', 'sad', 'angry'];
+    const coins = finiteNumber(source.coins, DEFAULT_STATE.coins, 0, Number.MAX_SAFE_INTEGER);
+
+    return {
+      species: allowedSpecies,
+      rarityIndex: Math.round(finiteNumber(source.rarityIndex, DEFAULT_STATE.rarityIndex, 0, RARITIES.length - 1)),
+      stage: Math.round(finiteNumber(source.stage, DEFAULT_STATE.stage, 1, STAGE_NAMES.length)),
+      hp: finiteNumber(source.hp, DEFAULT_STATE.hp, 0, 100),
+      hunger: finiteNumber(source.hunger, DEFAULT_STATE.hunger, 0, 100),
+      xp: finiteNumber(source.xp, DEFAULT_STATE.xp, 0, 100),
+      coins: Math.floor(coins),
+      mood: allowedMoods.includes(source.mood) ? source.mood : DEFAULT_STATE.mood,
+      sound: typeof source.sound === 'boolean' ? source.sound : DEFAULT_STATE.sound
+    };
+  }
+
   function loadState() {
     try {
       const raw = localStorage.getItem('monster_co_v4_state');
-      if (raw) {
-        return Object.assign({}, DEFAULT_STATE, JSON.parse(raw));
-      }
-    } catch (e) {}
-    return Object.assign({}, DEFAULT_STATE);
+      if (!raw) return { ...DEFAULT_STATE };
+      return sanitizeState(JSON.parse(raw));
+    } catch (e) {
+      return { ...DEFAULT_STATE };
+    }
   }
 
   function saveState() {
     try {
+      state = sanitizeState(state);
       localStorage.setItem('monster_co_v4_state', JSON.stringify(state));
-    } catch (e) {}
+    } catch (e) {
+      // El juego sigue funcionando aunque el navegador bloquee el almacenamiento.
+    }
   }
 
   // --- AUDIO 8-BIT ---
