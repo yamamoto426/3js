@@ -1,0 +1,239 @@
+import * as THREE from 'three';
+
+const DERECHA = -Math.PI / 2.6;               // de frente a la camara, mirando a la derecha
+const IZQUIERDA = -(Math.PI - Math.PI / 2.6); // de frente a la camara, mirando a la izquierda
+
+export const ESPECIES_3D = {
+  leopardo: {
+    cuerpo: 0xf59e0b, mancha: 0x78350f, panza: 0xfef3c7,
+    largo: 0.7, grosor: 0.42, patas: 0.7, cabezaR: 0.42, hocico: 0.2,
+    orejas: 'conicas', manchas: true,
+    cola: { segmentos: 3, largoSeg: 0.32, grosor: 0.07, puntaOscura: true }
+  },
+  capibara: {
+    cuerpo: 0x92400e, mancha: 0x451a03, panza: 0xd6d3d1,
+    largo: 0.8, grosor: 0.52, patas: 0.38, cabezaR: 0.4, hocico: 0.26, hocicoCaja: true,
+    orejas: 'pequenas', cola: null
+  },
+  pitbull: {
+    cuerpo: 0x64748b, mancha: 0x1e293b, panza: 0xf8fafc,
+    largo: 0.7, grosor: 0.48, patas: 0.5, cabezaR: 0.44, hocico: 0.24,
+    orejas: 'caidas',
+    cola: { segmentos: 2, largoSeg: 0.3, grosor: 0.06, puntaOscura: false }
+  },
+  pinscher: {
+    cuerpo: 0x1c1917, mancha: 0xb45309, panza: 0xd97706,
+    largo: 0.6, grosor: 0.32, patas: 0.62, cabezaR: 0.34, hocico: 0.18,
+    orejas: 'puntiagudas', escala: 0.85,
+    cola: { segmentos: 2, largoSeg: 0.2, grosor: 0.045, puntaOscura: false }
+  },
+  oso: {
+    cuerpo: 0x18181b, mancha: 0xfacc15, panza: 0x52525b, pata: 0x18181b,
+    largo: 0.65, grosor: 0.56, patas: 0.45, cabezaR: 0.46, hocico: 0.22,
+    orejas: 'redondas', anteojos: true, cola: null
+  }
+};
+
+export const tiene3D = (id) => id in ESPECIES_3D;
+
+const mat = (color, extra = {}) =>
+  new THREE.MeshStandardMaterial({ color, flatShading: true, roughness: 0.8, metalness: 0.05, ...extra });
+
+function malla(geo, material, x = 0, y = 0, z = 0) {
+  const m = new THREE.Mesh(geo, material);
+  m.position.set(x, y, z);
+  m.castShadow = true;
+  return m;
+}
+
+export function crearCuadrupedo(id, { stage = 1 } = {}) {
+  const e = ESPECIES_3D[id];
+  if (!e) return null;
+
+  const grupo = new THREE.Group();
+  grupo.scale.setScalar((0.7 + stage * 0.12) * (e.escala ?? 1)); // crece con cada fase
+  let rotBase = DERECHA;
+  grupo.rotation.y = rotBase;
+
+  const mCuerpo = mat(e.cuerpo);
+  const mMancha = mat(e.mancha);
+  const mPanza = mat(e.panza);
+  const mPata = mat(e.pata ?? e.mancha);
+  const mOjo = mat(0x0f172a, { flatShading: false });
+
+  const caderaY = e.patas + 0.05;
+  const torsoY = caderaY + 0.2;
+
+  // Torso
+  const torso = new THREE.Group();
+  torso.position.y = torsoY;
+  const tronco = malla(new THREE.CapsuleGeometry(e.grosor, e.largo, 4, 8), mCuerpo);
+  tronco.rotation.z = Math.PI / 2;
+  torso.add(tronco);
+  torso.add(malla(new THREE.SphereGeometry(e.grosor * 0.72, 8, 6), mPanza, 0, -e.grosor * 0.43, 0));
+  if (e.manchas) {
+    [[-0.35, 0.3, 0.3], [0.1, 0.38, 0.2], [0.4, 0.28, -0.25], [-0.15, 0.32, -0.3], [0.3, 0.1, 0.38]]
+      .forEach(([x, y, z]) => torso.add(malla(new THREE.SphereGeometry(0.075, 6, 4), mMancha, x, y, z)));
+  }
+  grupo.add(torso);
+
+  // Cabeza
+  const r = e.cabezaR;
+  const cabezaX = e.largo / 2 + e.grosor + r * 0.3;
+  const cabezaY0 = torsoY + e.grosor * 0.6 + r * 0.35;
+  const cabeza = new THREE.Group();
+  cabeza.position.set(cabezaX, cabezaY0, 0);
+  cabeza.add(malla(new THREE.SphereGeometry(r, 10, 8), mCuerpo));
+
+  const hx = r * 0.71;
+  const geoHocico = e.hocicoCaja
+    ? new THREE.BoxGeometry(e.hocico * 1.5, e.hocico * 1.1, e.hocico * 1.5)
+    : new THREE.SphereGeometry(e.hocico, 8, 6);
+  cabeza.add(malla(geoHocico, mPanza, hx, -r * 0.24, 0));
+  cabeza.add(malla(new THREE.SphereGeometry(0.05, 6, 4), mat(0x0f172a), hx + e.hocico * 0.9, -r * 0.07, 0));
+
+  for (const lado of [1, -1]) {
+    let oreja;
+    switch (e.orejas) {
+      case 'conicas':
+        oreja = malla(new THREE.ConeGeometry(0.14, 0.22, 5), mCuerpo, -r * 0.12, r * 0.95, lado * r * 0.6);
+        break;
+      case 'puntiagudas':
+        oreja = malla(new THREE.ConeGeometry(0.1, 0.32, 4), mCuerpo, -r * 0.1, r * 1.05, lado * r * 0.55);
+        break;
+      case 'caidas':
+        oreja = malla(new THREE.BoxGeometry(0.1, 0.24, 0.14), mMancha, -r * 0.05, r * 0.45, lado * r * 0.9);
+        oreja.rotation.x = lado * 0.5;
+        break;
+      case 'pequenas':
+        oreja = malla(new THREE.SphereGeometry(0.07, 6, 4), mMancha, -r * 0.1, r * 0.8, lado * r * 0.6);
+        break;
+      default: // redondas
+        oreja = malla(new THREE.SphereGeometry(0.13, 6, 4), mCuerpo, -r * 0.1, r * 0.85, lado * r * 0.65);
+    }
+    cabeza.add(oreja);
+    cabeza.add(malla(new THREE.SphereGeometry(0.065, 8, 6), mOjo, r * 0.76, r * 0.24, lado * r * 0.4));
+    if (e.anteojos) {
+      const aro = malla(new THREE.TorusGeometry(0.1, 0.025, 6, 10), mMancha, r * 0.74, r * 0.24, lado * r * 0.4);
+      aro.rotation.y = Math.PI / 2;
+      cabeza.add(aro);
+    }
+  }
+  grupo.add(cabeza);
+
+  // Patas (pivote en la cadera)
+  const patas = [[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([x, z]) => {
+    const g = new THREE.Group();
+    g.position.set(x * e.largo * 0.7, caderaY, z * e.grosor * 0.6);
+    g.add(malla(new THREE.CylinderGeometry(0.11, 0.09, e.patas, 6), mCuerpo, 0, -e.patas / 2, 0));
+    g.add(malla(new THREE.SphereGeometry(0.12, 6, 4), mPata, 0, -e.patas - 0.02, 0.03));
+    grupo.add(g);
+    return g;
+  });
+
+  // Cola (segmentos encadenados para que ondule)
+  const cola = [];
+  if (e.cola) {
+    const { segmentos, largoSeg, grosor: gc, puntaOscura } = e.cola;
+    let padre = grupo;
+    for (let i = 0; i < segmentos; i++) {
+      const seg = new THREE.Group();
+      seg.position.set(i === 0 ? -(e.largo / 2 + e.grosor) * 0.95 : -largoSeg * 0.95, i === 0 ? torsoY + 0.05 : 0, 0);
+      const f = 1 - i * 0.15;
+      const usaMancha = puntaOscura && i === segmentos - 1;
+      const parte = malla(new THREE.CylinderGeometry(gc * f, gc * 1.2 * f, largoSeg, 6), usaMancha ? mMancha : mCuerpo, -largoSeg / 2, 0, 0);
+      parte.rotation.z = Math.PI / 2;
+      seg.add(parte);
+      padre.add(seg);
+      cola.push(seg);
+      padre = seg;
+    }
+  }
+
+  // Fase 3+: collar dorado. Fase 5: aura.
+  if (stage >= 3) {
+    const collar = malla(new THREE.TorusGeometry(e.grosor * 0.8, 0.06, 6, 12), mat(0xeab308, { metalness: 0.6, roughness: 0.3 }), cabezaX * 0.65, torsoY + 0.25, 0);
+    collar.rotation.y = Math.PI / 2;
+    grupo.add(collar);
+  }
+  let aura = null;
+  if (stage >= 5) {
+    aura = new THREE.PointLight(0xfef08a, 1.4, 4);
+    aura.position.set(0, 1.4, 0);
+    grupo.add(aura);
+  }
+
+  const DUR = { comer: 1.6, curar: 1.4, entrenar: 0.9, acariciar: 1.0, evolucionar: 1.2 };
+  const ease = (t) => t * t * (3 - 2 * t);
+
+  function actualizar(anim, t, tiempo, animo) {
+    // Base: respiracion y cola, siempre activas
+    const lento = animo === 'enfermo' ? 0.5 : (animo === 'triste' ? 0.7 : 1);
+    const resp = Math.sin(tiempo * 2.2 * lento) * 0.02;
+    torso.position.y = torsoY + resp;
+    torso.scale.set(1, 1 + resp, 1);
+    cola.forEach((s, i) => {
+      s.rotation.y = Math.sin(tiempo * 2.4 * lento - i * 0.7) * 0.28;
+      s.rotation.z = Math.sin(tiempo * 1.6 * lento - i * 0.5) * 0.12 + (animo === 'triste' ? -0.35 : 0);
+    });
+    cabeza.scale.y = 1;
+    patas.forEach((p) => { p.rotation.z = 0; });
+
+    // Postura por animo (desplazamientos respecto a la cabeza en reposo)
+    let dy = 0, rotZ = 0;
+    if (animo === 'enfermo') { dy = -0.25; rotZ = -0.5; }
+    else if (animo === 'triste') { dy = -0.15; rotZ = -0.25; }
+    else if (animo === 'furioso') { rotZ = 0.15; }
+
+    let salto = 0, avance = 0, giro = 0, brillo = 0;
+    const k = Math.min(1, t / (DUR[anim] || 1));
+
+    switch (anim) {
+      case 'comer': {
+        const bajada = Math.sin(Math.min(1, k * 1.6) * Math.PI * 0.5) * (k < 0.85 ? 1 : 1 - (k - 0.85) / 0.15);
+        dy = -0.55 * bajada;
+        rotZ = -0.5 * Math.sin(k * Math.PI);
+        cabeza.scale.y = 1 + Math.sin(t * 22) * 0.05 * Math.sin(k * Math.PI);
+        break;
+      }
+      case 'curar':
+        salto = Math.abs(Math.sin(k * Math.PI * 2)) * 0.12;
+        brillo = Math.sin(k * Math.PI);
+        break;
+      case 'entrenar':
+        avance = Math.sin(ease(k) * Math.PI) * 0.5;
+        rotZ = 0.3 * Math.sin(k * Math.PI);
+        patas.forEach((p, i) => { p.rotation.z = Math.sin(t * 28 + i * Math.PI) * 0.6 * Math.sin(k * Math.PI); });
+        break;
+      case 'acariciar':
+        salto = Math.abs(Math.sin(k * Math.PI * 2)) * 0.22;
+        torso.scale.set(1 + 0.05 * Math.sin(k * Math.PI * 4), 1 - 0.05 * Math.sin(k * Math.PI * 4), 1);
+        break;
+      case 'evolucionar':
+        giro = ease(k) * Math.PI * 2;
+        salto = Math.sin(k * Math.PI) * 0.4;
+        brillo = Math.sin(k * Math.PI);
+        break;
+    }
+
+    cabeza.position.y = cabezaY0 + dy;
+    cabeza.rotation.z = rotZ;
+    grupo.position.y = salto;
+    grupo.position.x = avance;
+    grupo.rotation.y = rotBase + giro;
+
+    // Color por animo + brillo de la accion
+    const tinte = animo === 'enfermo' ? 0x65a30d : (animo === 'furioso' ? 0xb91c1c : e.cuerpo);
+    mCuerpo.color.setHex(tinte);
+    mCuerpo.emissive.setHex(anim === 'curar' ? 0x22c55e : (anim === 'evolucionar' ? 0xfacc15 : 0x000000));
+    mCuerpo.emissiveIntensity = brillo * 0.7;
+    if (aura) aura.intensity = 1.2 + Math.sin(tiempo * 3) * 0.4;
+  }
+
+  return {
+    grupo,
+    actualizar,
+    duracion: (n) => DUR[n] || 1,
+    mirar: (izq) => { rotBase = izq ? IZQUIERDA : DERECHA; }
+  };
+}

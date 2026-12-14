@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Colombia Monster Tamagotchi v4.0</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="src/css/style.css?v=4.2" />
+  <script type="importmap">
+  {
+    "imports": { "three": "./src/js/three/vendor/three.module.js" }
+  }
+  </script>
+</head>
+<body>
+  <main class="device-frame">
+    <header class="top-bar">
+      <div class="status-pill">
+        <span class="dot-live"></span>
+        <span>MONSTER-CO v4.0</span>
+        <span class="offline-badge">OFFLINE OK</span>
+      </div>
+      <div class="top-right">
+        <div class="coin-pill">&#x1FA99; <span id="ui-coins">150</span></div>
+        <button id="ui-sound" class="sound-btn" aria-label="Sonido">&#x1F50A;</button>
+      </div>
+    </header>
+
+    <div class="species-bar">
+      <div id="ui-species" class="species-title">LEOPARDO &#x2022; MADERA</div>
+      <div id="ui-stage" class="stage-badge">FASE 1: CRIA</div>
+    </div>
+
+    <section id="screen" class="biome-amazonia stage-1">
+      <div class="hud-top">
+        <span id="hud-hp" class="hud-tag">HP:100%</span>
+        <span id="hud-mood" class="hud-tag">NORMAL</span>
+        <span id="hud-fd" class="hud-tag">FD:85%</span>
+      </div>
+
+      <div id="ui-props" class="scenery-props"></div>
+
+      <div class="arena-stage">
+        <div id="pet-mover">
+          <div id="ui-alert" class="alert-bubble">!</div>
+          <div id="pet3d" class="pet3d"></div>
+          <img id="pet-sprite" alt="Tu Monster" />
+        </div>
+      </div>
+
+      <div id="ui-biome" class="biome-pill">AMAZONIA</div>
+    </section>
+
+    <section class="controls-box">
+      <div class="action-grid">
+        <button id="btn-love" class="action-btn btn-love" title="Acariciar">&#x2764;&#xFE0F;</button>
+        <button id="btn-train" class="action-btn btn-train" title="Entrenar">&#x2694;&#xFE0F;</button>
+        <button id="btn-feed" class="action-btn btn-feed" title="Alimentar">&#x1F357;</button>
+        <button id="btn-heal" class="action-btn btn-heal" title="Curar">&#x1F48A;</button>
+      </div>
+      <div class="secondary-grid">
+        <button id="btn-dex" class="sec-btn">&#x1F3C6; MONSTERDEX</button>
+        <button id="btn-connect" class="sec-btn">&#x1F4E1; CONECTAR</button>
+      </div>
+    </section>
+
+    <section class="stats-box">
+      <div class="stat-row">
+        <span>Salud</span>
+        <div class="bar-track"><div id="bar-hp" class="bar-fill"></div></div>
+        <span id="num-hp" class="stat-num">100%</span>
+      </div>
+      <div class="stat-row">
+        <span>Saciedad</span>
+        <div class="bar-track"><div id="bar-hunger" class="bar-fill"></div></div>
+        <span id="num-hunger" class="stat-num">85%</span>
+      </div>
+      <div class="stat-row">
+        <span>Evolucion</span>
+        <div class="bar-track"><div id="bar-xp" class="bar-fill"></div></div>
+        <span id="num-xp" class="stat-num">0%</span>
+      </div>
+
+      <div id="ui-log" class="terminal-log">&gt; Sistema Monster-CO listo.</div>
+
+      <footer class="footer-bar">
+        <span>Creado por &#x5C71;&#x672C; (Yamamoto) &#x2022; Colombia Monster</span>
+        <button id="btn-reset" class="reset-link">Reiniciar</button>
+      </footer>
+    </section>
+  </main>
+
+  <!-- Modal Monsterdex -->
+  <div id="modal-dex" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>&#x1F3C6; MONSTERDEX COLOMBIA</h3>
+        <button id="close-dex" class="close-btn">X</button>
+      </div>
+      <div id="dex-grid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;max-height:310px;overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <!-- Modal Conectar -->
+  <div id="modal-connect" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>&#x1F4E1; CONECTAR / ARENA</h3>
+        <button id="close-connect" class="close-btn">X</button>
+      </div>
+      <div style="background:#090d16;border:1px solid #1e293b;border-radius:10px;padding:10px;text-align:center;margin-bottom:10px;">
+        <div style="font-size:10px;color:#94a3b8;">CODIGO DE SALA</div>
+        <div id="room-code" style="font-size:18px;font-weight:bold;color:#38bdf8;margin:4px 0;">MCO-0000</div>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:10px;">
+        <input id="rival-input" placeholder="Codigo rival" style="flex:1;background:#090d16;border:1px solid #334155;border-radius:8px;padding:8px;color:#fff;font-family:inherit;font-size:12px;" />
+        <button id="btn-duel" style="background:#0284c7;color:#fff;border:none;border-radius:8px;padding:8px 12px;font-weight:bold;cursor:pointer;">DUELO</button>
+      </div>
+      <button id="btn-arena" style="width:100%;background:#16a34a;color:#fff;border:none;border-radius:10px;padding:10px;font-weight:bold;cursor:pointer;">ENTRENAR EN ARENA (+40 XP)</button>
+    </div>
+  </div>
+
+  <script src="src/js/app.js?v=4.2"></script>
+  <script type="module" src="src/js/three/scene3d.js"></script>
+</body>
+</html>
