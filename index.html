@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Colombia Monster Tamagotchi v4.0</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="stylesheet" href="src/css/style.css?v=4.2" />
@@ -18,7 +18,7 @@
       <div class="status-pill">
         <span class="dot-live"></span>
         <span>MONSTER-CO v4.0</span>
-        <span class="offline-badge">OFFLINE OK</span>
+        <span class="offline-badge" id="offline-status" role="status" aria-live="polite">COMPROBANDO…</span>
       </div>
       <div class="top-right">
         <div class="coin-pill">&#x1FA99; <span id="ui-coins">150</span></div>
@@ -41,7 +41,7 @@
       <div id="ui-props" class="scenery-props"></div>
 
       <div class="arena-stage">
-        <div id="pet-mover">
+        <div id="pet-mover" role="button" tabindex="0" aria-label="Acariciar mascota">
           <div id="ui-alert" class="alert-bubble">!</div>
           <div id="pet3d" class="pet3d"></div>
           <img id="pet-sprite" alt="Tu Monster" />
@@ -53,10 +53,10 @@
 
     <section class="controls-box">
       <div class="action-grid">
-        <button id="btn-love" class="action-btn btn-love" title="Acariciar">&#x2764;&#xFE0F;</button>
-        <button id="btn-train" class="action-btn btn-train" title="Entrenar">&#x2694;&#xFE0F;</button>
-        <button id="btn-feed" class="action-btn btn-feed" title="Alimentar">&#x1F357;</button>
-        <button id="btn-heal" class="action-btn btn-heal" title="Curar">&#x1F48A;</button>
+        <button type="button" id="btn-love" class="action-btn btn-love" title="Acariciar" aria-label="Acariciar mascota">&#x2764;&#xFE0F;</button>
+        <button type="button" id="btn-train" class="action-btn btn-train" title="Entrenar" aria-label="Entrenar mascota">&#x2694;&#xFE0F;</button>
+        <button type="button" id="btn-feed" class="action-btn btn-feed" title="Alimentar" aria-label="Alimentar mascota">&#x1F357;</button>
+        <button type="button" id="btn-heal" class="action-btn btn-heal" title="Curar" aria-label="Curar mascota">&#x1F48A;</button>
       </div>
       <div class="secondary-grid">
         <button id="btn-dex" class="sec-btn">&#x1F3C6; MONSTERDEX</button>
