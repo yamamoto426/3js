@@ -144,5 +144,10 @@ function iniciar() {
   });
 
   window.addEventListener('pagehide', detenerBucle);
+  // Si el navegador restaura la página desde BFCache, reanudar el render.
+  window.addEventListener('pageshow', () => {
+    visible = !document.hidden;
+    if (visible) iniciarBucle();
+  });
 
 }
