@@ -1,4 +1,4 @@
-import * as THREE from 'three';
+import * as THREE from './vendor/three.module.js';
 import { crearCuadrupedo, tiene3D } from './quadrupedo.js';
 
 const contenedor = document.getElementById('pet3d');
@@ -19,7 +19,18 @@ function webglDisponible() {
   } catch (e) { return false; }
 }
 
-if (contenedor && webglDisponible()) iniciar();
+if (contenedor && webglDisponible()) {
+  try {
+    iniciar();
+  } catch (error) {
+    contenedor.classList.remove('activo');
+    contenedor.replaceChildren();
+    if (sprite) sprite.style.display = '';
+    console.warn('MONSTER-CO: no se pudo iniciar WebGL; se usa el sprite 2D.', error);
+  }
+} else if (sprite) {
+  sprite.style.display = '';
+}
 
 function iniciar() {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
