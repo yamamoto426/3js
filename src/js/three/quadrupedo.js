@@ -67,7 +67,8 @@ export const ESPECIES_3D = {
   }
 };
 
-export const tiene3D = (id) => id in ESPECIES_3D;
+const ESPECIES_ESPECIALES_3D = new Set(['condor', 'guacamaya', 'loro', 'titi', 'conejo']);
+export const tiene3D = (id) => id in ESPECIES_3D || ESPECIES_ESPECIALES_3D.has(id);
 
 const mat = (color, extra = {}) =>
   new THREE.MeshStandardMaterial({ color, flatShading: true, roughness: 0.8, metalness: 0.05, ...extra });
