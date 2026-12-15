@@ -244,3 +244,154 @@ body{
  .pet3d{width:198px;height:190px}
 }
 @media(max-width:360px){.device-frame{padding:11px}.action-grid{gap:7px}}
+
+
+/* v5.1 — Creature Lab: jerarquía de producto y HUD de juego */
+:root{
+  --aqua:#49e0cf;--mint:#baf47a;--amber:#ffc66e;--panel:#17283b;
+}
+body{
+  padding:28px 14px;
+  background:
+    radial-gradient(ellipse at 12% 12%,#214b4b66,transparent 34%),
+    radial-gradient(ellipse at 88% 78%,#354a7566,transparent 38%),
+    linear-gradient(135deg,#080f1b 0%,#101d2e 52%,#17283a 100%);
+}
+.device-frame{
+  width:min(100%,540px);padding:21px;
+  border:1px solid #49617a;border-radius:32px;
+  background:linear-gradient(160deg,#1b2d42 0%,#111e2e 70%,#15283a 100%);
+  box-shadow:0 34px 100px #020712c9,inset 0 1px #ffffff19;
+}
+.device-frame:after{
+  content:"";position:absolute;left:22px;right:22px;top:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--aqua),var(--mint),transparent);
+  opacity:.8;
+}
+.top-bar{padding:4px 0 15px;border-bottom:1px solid #3a5068}
+.status-pill{font-size:10px;color:#d8f5f0;letter-spacing:.12em}
+.offline-badge{border:1px solid #466277;color:#a9c7d2;background:#1d3447}
+.coin-pill{padding:8px 13px;background:linear-gradient(135deg,#57452a,#302c28);border-color:#987346;color:#ffe0a3;box-shadow:inset 0 1px #fff2}
+.sound-btn{background:#20364c;border-color:#4a647c;color:#f0fbff}
+.welcome-strip{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:19px 2px 17px;
+}
+.welcome-kicker,.section-kicker{
+  display:block;color:#6fe4d4;font-size:9px;font-weight:900;letter-spacing:.19em;
+}
+.welcome-strip h1{
+  margin:4px 0 1px;color:#f5f8ff;font-size:27px;line-height:1;
+  font-weight:950;letter-spacing:-.055em;
+}
+.welcome-strip h1 em{color:var(--mint);font-style:normal}
+.welcome-strip p{margin-top:6px;color:#9eb1c5;font-size:11px;letter-spacing:.025em}
+.player-rank{
+  min-width:86px;padding:9px 11px;border:1px solid #49617a;border-radius:13px;
+  background:linear-gradient(145deg,#263c53,#1a2b40);text-align:center;
+}
+.player-rank span{display:block;color:#9eb2c7;font-size:8px;font-weight:850;letter-spacing:.12em}
+.player-rank strong{display:block;margin-top:4px;color:#ffcf79;font-size:17px;letter-spacing:.04em}
+.species-bar{
+  padding:10px 12px;margin:0 0 12px;border:1px solid #3c536b;border-radius:13px;
+  background:#1c3045;
+}
+.species-title{font-size:11px;letter-spacing:.1em}
+.stage-badge{border:1px solid #397f79;background:#164b4b;color:#8ff1e2}
+#screen{
+  height:300px;margin-bottom:15px;border:1px solid #607b8d;
+  background-size:cover;box-shadow:inset 0 -45px 65px #07121c99,0 16px 35px #02081270;
+}
+#screen.biome-amazonia{
+ background-image:radial-gradient(ellipse at 50% 75%,#83d9a655,transparent 37%),linear-gradient(180deg,#286074 0%,#397d80 45%,#426d59 46%,#1b3b38 100%);
+}
+#screen.biome-andina{
+ background-image:radial-gradient(ellipse at 52% 32%,#f4f0d544,transparent 36%),linear-gradient(180deg,#627f99 0%,#a2b6b5 48%,#607b75 49%,#263f4c 100%);
+}
+#screen.biome-caribe{
+ background-image:radial-gradient(ellipse at 70% 35%,#fff1b755,transparent 32%),linear-gradient(180deg,#328ba5 0%,#65b9bd 48%,#d0b16e 49%,#765b43 100%);
+}
+#screen.biome-pacifica{
+ background-image:radial-gradient(ellipse at 50% 35%,#8ed8c833,transparent 42%),linear-gradient(180deg,#245c68 0%,#398b80 48%,#31644f 49%,#142f35 100%);
+}
+#screen.biome-llanos{
+ background-image:radial-gradient(ellipse at 72% 28%,#ffe4a055,transparent 35%),linear-gradient(180deg,#a47753 0%,#d9ad6c 48%,#89915a 49%,#354a3b 100%);
+}
+.arena-stage{isolation:isolate}
+.arena-stage:before{
+  content:"";position:absolute;z-index:-1;left:50%;bottom:5px;
+  width:min(78%,280px);height:28px;transform:translateX(-50%);
+  border-radius:50%;background:radial-gradient(ellipse,#07151d99 0%,#07151d33 58%,transparent 74%);
+  filter:blur(3px);
+}
+.pet3d{width:240px;height:218px;filter:drop-shadow(0 16px 15px #06121bbb)}
+.pet3d canvas{image-rendering:auto}
+#pet-sprite{width:145px;height:145px;filter:drop-shadow(0 15px 9px #06121b99)}
+.hud-tag{
+  border:1px solid #ffffff55;background:#0b1b2dcc;
+  box-shadow:0 4px 12px #06111b55;font-size:9px;letter-spacing:.06em;
+}
+.biome-pill{border:1px solid #ffffff55;background:#102234cc;letter-spacing:.16em}
+.controls-box,.stats-box{
+  padding:16px;border:1px solid #3d536a;border-radius:21px;
+  background:linear-gradient(145deg,#20344a,#17283b 75%);
+  box-shadow:inset 0 1px #ffffff0d,0 12px 26px #050b1440;
+}
+.controls-box{margin-bottom:13px}
+.section-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:13px}
+.section-heading h2{margin-top:4px;color:#f0f6ff;font-size:14px;font-weight:900;letter-spacing:-.02em}
+.section-mark{color:#8299b1;font-size:10px;font-weight:900;letter-spacing:.12em}
+.action-grid{gap:9px;margin-bottom:12px}
+.action-btn{
+  min-height:82px;aspect-ratio:auto;flex-direction:column;gap:5px;
+  border:1px solid #49637c;border-radius:16px;
+  background:linear-gradient(155deg,#304a63,#20364d);
+  box-shadow:0 4px 0 #101d2c,0 8px 16px #07111e66;
+}
+.action-icon{font-size:25px;line-height:1.1}
+.action-label{color:#d7e5f2;font-size:9px;font-weight:900;letter-spacing:.06em;text-transform:uppercase}
+.btn-love{background:linear-gradient(155deg,#67475c,#3b3049);border-color:#93647b}
+.btn-train{background:linear-gradient(155deg,#70572f,#44394a);border-color:#987b4e}
+.btn-feed{background:linear-gradient(155deg,#31665e,#23434d);border-color:#528d80}
+.btn-heal{background:linear-gradient(155deg,#345b7c,#293f60);border-color:#5b83a7}
+.action-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #101d2c}
+.secondary-grid{gap:9px}
+.sec-btn{
+  min-height:43px;border:1px solid #43837d;border-radius:12px;
+  color:#a8f5e8;background:linear-gradient(135deg,#15545a,#173b4b);
+  font-size:9px;letter-spacing:.08em;
+}
+.sec-btn:nth-child(2){border-color:#8b7047;color:#ffdda3;background:linear-gradient(135deg,#57442d,#3d3540)}
+.stats-heading{margin-bottom:16px}
+.pulse-indicator{color:#8ce9c7;font-size:8px;font-weight:900;letter-spacing:.12em}
+.pulse-indicator:first-letter{color:#8ef0a8}
+.stat-row{grid-template-columns:72px minmax(0,1fr) 36px;color:#c4d3e2;font-size:10px}
+.bar-track{height:10px;border:1px solid #40566d;background:#0d1928}
+.terminal-log{
+  border:1px solid #3b6969;border-radius:11px;color:#9df0dd;
+  background:linear-gradient(90deg,#102d37,#15323d);font-family:ui-monospace,monospace;
+}
+.footer-bar{padding-top:10px;border-top:1px solid #34485e;color:#849bb2}
+.reset-link{color:#ff9c9f}
+.modal-card{border:1px solid #49647d;background:#17283b;color:#edf5ff}
+.modal-head h3{color:#f0f7ff}
+.close-btn{border-color:#49627b;color:#e6f2ff;background:#263c53}
+#dex-grid button{min-height:130px!important;border-radius:16px!important}
+#rival-input{color:#f2f7ff!important;background:#102033!important;border-color:#49627b!important}
+#btn-duel{background:#167e7a!important}
+#btn-arena{background:#8b6331!important}
+@media(max-width:520px){
+ body{padding:8px 6px;align-items:flex-start}
+ .device-frame{padding:13px;border-radius:25px}
+ .welcome-strip{padding:15px 2px 13px}
+ .welcome-strip h1{font-size:24px}
+ #screen{height:275px}
+ .pet3d{width:220px;height:205px}
+ .action-btn{min-height:74px}
+}
+@media(max-width:360px){
+ .welcome-strip h1{font-size:21px}
+ .player-rank{min-width:76px;padding:8px}
+ .action-label{font-size:8px}
+ .stat-row{grid-template-columns:62px minmax(0,1fr) 32px;gap:7px}
+}
