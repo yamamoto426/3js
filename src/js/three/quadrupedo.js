@@ -148,7 +148,8 @@ function crearCriaturaEspecial(id, stage) {
       }
     });
     if(id==='titi'){
-      const tail=malla(new THREE.CatmullRomCurve3([new THREE.Vector3(-0.25,0.55,-0.2),new THREE.Vector3(-0.62,0.25,-0.3),new THREE.Vector3(-0.82,0.55,-0.4),new THREE.Vector3(-1.0,0.9,-0.35)]).getPoints(18).reduce((arr,p,i,a)=>{if(i) arr.push(p);return arr;},[]).length ? new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(-0.25,0.55,-0.2),new THREE.Vector3(-0.62,0.25,-0.3),new THREE.Vector3(-0.82,0.55,-0.4),new THREE.Vector3(-1.0,0.9,-0.35)]),24,0.055,7,false) : new THREE.SphereGeometry(0.1),dark);
+      const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(-0.25,0.55,-0.2),new THREE.Vector3(-0.62,0.25,-0.3),new THREE.Vector3(-0.82,0.55,-0.4),new THREE.Vector3(-1.0,0.9,-0.35)]);
+      const tail=malla(new THREE.TubeGeometry(curve,24,0.055,7,false),dark);
       g.add(tail);
     } else sphere(g,0.13,0.13,0.13,-0.45,0.62,-0.04,light);
     for(let i=0;i<4;i++){
