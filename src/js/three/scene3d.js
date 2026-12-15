@@ -163,11 +163,7 @@ function iniciar() {
     else detenerBucle();
   });
 
-  window.addEventListener('pagehide', () => {
-    detenerBucle();
-    if (resizeObserver) resizeObserver.disconnect();
-    else window.removeEventListener('resize', ajustarRender);
-  }, { once: true });
+  window.addEventListener('pagehide', detenerBucle);
   // Si el navegador restaura la página desde BFCache, reanudar el render.
   window.addEventListener('pageshow', () => {
     visible = !document.hidden;
