@@ -1,11 +1,11 @@
 {
-  "name": "Colombia Monster Tamagotchi v4.0",
-  "short_name": "MonsterGO",
-  "description": "Mascota virtual pixel art de fauna monster colombiana con modo offline y radar social.",
+  "name": "MONSTER-CO v4.0 — Aventura salvaje",
+  "short_name": "MONSTER-CO",
+  "description": "Cuida, entrena y descubre criaturas inspiradas en la fauna colombiana.",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#07090e",
-  "theme_color": "#0f131c",
+  "background_color": "#f7f3e7",
+  "theme_color": "#174536",
   "orientation": "portrait",
   "icons": [
     {

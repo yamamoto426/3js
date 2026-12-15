@@ -40,20 +40,54 @@
     if (window.pet3d) window.pet3d.play(nombre);
   }
 
+  // Normaliza los datos persistidos: localStorage puede estar vacío,
+  // corrupto o contener valores manipulados por el propio navegador.
+  function sanitizeState(value) {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) {
+      return { ...DEFAULT_STATE };
+    }
+
+    const source = value;
+    const finiteNumber = (candidate, fallback, min, max) => {
+      if (typeof candidate !== 'number' || !Number.isFinite(candidate)) return fallback;
+      return Math.min(max, Math.max(min, candidate));
+    };
+    const allowedSpecies = Object.prototype.hasOwnProperty.call(SPECIES_DATA, source.species)
+      ? source.species
+      : DEFAULT_STATE.species;
+    const allowedMoods = ['normal', 'happy', 'sad', 'angry'];
+    const coins = finiteNumber(source.coins, DEFAULT_STATE.coins, 0, Number.MAX_SAFE_INTEGER);
+
+    return {
+      species: allowedSpecies,
+      rarityIndex: Math.round(finiteNumber(source.rarityIndex, DEFAULT_STATE.rarityIndex, 0, RARITIES.length - 1)),
+      stage: Math.round(finiteNumber(source.stage, DEFAULT_STATE.stage, 1, STAGE_NAMES.length)),
+      hp: finiteNumber(source.hp, DEFAULT_STATE.hp, 0, 100),
+      hunger: finiteNumber(source.hunger, DEFAULT_STATE.hunger, 0, 100),
+      xp: finiteNumber(source.xp, DEFAULT_STATE.xp, 0, 100),
+      coins: Math.floor(coins),
+      mood: allowedMoods.includes(source.mood) ? source.mood : DEFAULT_STATE.mood,
+      sound: typeof source.sound === 'boolean' ? source.sound : DEFAULT_STATE.sound
+    };
+  }
+
   function loadState() {
     try {
       const raw = localStorage.getItem('monster_co_v4_state');
-      if (raw) {
-        return Object.assign({}, DEFAULT_STATE, JSON.parse(raw));
-      }
-    } catch (e) {}
-    return Object.assign({}, DEFAULT_STATE);
+      if (!raw) return { ...DEFAULT_STATE };
+      return sanitizeState(JSON.parse(raw));
+    } catch (e) {
+      return { ...DEFAULT_STATE };
+    }
   }
 
   function saveState() {
     try {
+      state = sanitizeState(state);
       localStorage.setItem('monster_co_v4_state', JSON.stringify(state));
-    } catch (e) {}
+    } catch (e) {
+      // El juego sigue funcionando aunque el navegador bloquee el almacenamiento.
+    }
   }
 
   // --- AUDIO 8-BIT ---
@@ -345,21 +379,91 @@
     render();
   };
 
+  // Gestión accesible de diálogos: foco inicial, ciclo de tabulación y Escape.
+  let activeModal = null;
+  let modalTrigger = null;
+
+  function openModal(modalId, trigger) {
+    const modal = document.getElementById(modalId);
+    if (!modal) return;
+    if (activeModal && activeModal !== modal) closeModal(activeModal.id);
+    activeModal = modal;
+    modalTrigger = trigger || document.activeElement;
+    modal.classList.add('open');
+    const first = modal.querySelector('button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])');
+    if (first) first.focus();
+  }
+
+  function closeModal(modalId) {
+    const modal = typeof modalId === 'string' ? document.getElementById(modalId) : modalId;
+    if (!modal) return;
+    modal.classList.remove('open');
+    if (activeModal === modal) {
+      activeModal = null;
+      const trigger = modalTrigger;
+      modalTrigger = null;
+      if (trigger && typeof trigger.focus === 'function') trigger.focus();
+    }
+  }
+
+  document.addEventListener('keydown', (event) => {
+    if (!activeModal) return;
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      closeModal(activeModal);
+      return;
+    }
+    if (event.key !== 'Tab') return;
+    const focusable = Array.from(activeModal.querySelectorAll(
+      'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'
+    )).filter((element) => element.getClientRects().length > 0);
+    if (!focusable.length) {
+      event.preventDefault();
+      return;
+    }
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  });
+
+  document.querySelectorAll('.modal-overlay').forEach((overlay) => {
+    overlay.addEventListener('click', (event) => {
+      if (event.target === overlay) closeModal(overlay);
+    });
+  });
+
   // --- MODAL MONSTERDEX ---
   document.getElementById('btn-dex').onclick = () => {
     playTone('love');
     const grid = document.getElementById('dex-grid');
-    grid.innerHTML = Object.entries(SPECIES_DATA).map(([key, info]) => {
+    grid.replaceChildren();
+    Object.entries(SPECIES_DATA).forEach(([key, info]) => {
       const active = state.species === key;
-      const uri = buildMonsterSVG(key, state.stage, state.rarityIndex, 'normal');
-      return `
-        <button data-sp="${key}" style="background:${active ? '#1e293b' : '#090d16'};border:1px solid ${active ? '#facc15' : '#1e293b'};border-radius:12px;padding:8px;color:#f8fafc;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;">
-          <img src="${uri}" style="width:52px;height:52px;" />
-          <span style="font-size:11px;font-weight:bold;">${info.name}</span>
-          <span style="font-size:9px;color:#94a3b8;">${info.biomeLabel}</span>
-        </button>
-      `;
-    }).join('');
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.dataset.sp = key;
+      btn.setAttribute('aria-pressed', String(active));
+      btn.style.cssText = 'background:' + (active ? '#1e293b' : '#090d16') + ';border:1px solid ' + (active ? '#facc15' : '#1e293b') + ';border-radius:12px;padding:8px;color:#f8fafc;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;';
+      const img = document.createElement('img');
+      img.src = buildMonsterSVG(key, state.stage, state.rarityIndex, 'normal');
+      img.alt = 'Criatura ' + info.name;
+      img.width = 52;
+      img.height = 52;
+      const name = document.createElement('span');
+      name.textContent = info.name;
+      name.style.cssText = 'font-size:11px;font-weight:bold;';
+      const biome = document.createElement('span');
+      biome.textContent = info.biomeLabel;
+      biome.style.cssText = 'font-size:9px;color:#94a3b8;';
+      btn.append(img, name, biome);
+      grid.appendChild(btn);
+    });
 
     grid.querySelectorAll('[data-sp]').forEach(btn => {
       btn.onclick = () => {
@@ -369,26 +473,26 @@
         playTone('heal');
         if (window.pet3d) pet3d.remontar();
         logMsg('Especie cambiada a ' + SPECIES_DATA[state.species].name + '.');
-        document.getElementById('modal-dex').classList.remove('open');
+        closeModal('modal-dex');
       };
     });
 
-    document.getElementById('modal-dex').classList.add('open');
+    openModal('modal-dex', document.getElementById('btn-dex'));
   };
 
   document.getElementById('close-dex').onclick = () => {
-    document.getElementById('modal-dex').classList.remove('open');
+    closeModal('modal-dex');
   };
 
   // --- MODAL CONECTAR ---
   document.getElementById('btn-connect').onclick = () => {
     playTone('train');
     document.getElementById('room-code').textContent = 'MCO-' + Math.floor(1000 + Math.random() * 9000);
-    document.getElementById('modal-connect').classList.add('open');
+    openModal('modal-connect', document.getElementById('btn-connect'));
   };
 
   document.getElementById('close-connect').onclick = () => {
-    document.getElementById('modal-connect').classList.remove('open');
+    closeModal('modal-connect');
   };
 
   function runArenaBattle(label) {
@@ -396,7 +500,7 @@
       playTone('angry');
       setTemporaryMood('angry', 2200);
       logMsg('Necesita comida o salud antes de combatir!');
-      document.getElementById('modal-connect').classList.remove('open');
+      closeModal('modal-connect');
       return;
     }
     playTone('train');
@@ -404,22 +508,58 @@
     state.hp = Math.max(0, state.hp - 12);
     state.coins += 25;
     setTemporaryMood('happy', 2200);
-    logMsg(label + ' Victoria! +40 XP y +25 monedas.');
-    document.getElementById('modal-connect').classList.remove('open');
+    logMsg(label + ' Victoria simulada. +40 XP y +25 monedas.');
+    closeModal('modal-connect');
     gainXP(40);
   }
 
   document.getElementById('btn-duel').onclick = () => {
     const rival = document.getElementById('rival-input').value.trim() || 'RIVAL-CO';
-    runArenaBattle('Duelo vs ' + rival + ':');
+    runArenaBattle('Duelo local simulado vs ' + rival + ':');
   };
 
   document.getElementById('btn-arena').onclick = () => {
     runArenaBattle('Arena Local:');
   };
 
+  function initPwaStatus() {
+    const badge = document.getElementById('offline-status');
+    const updateStatus = () => {
+      if (!badge) return;
+      const offline = !navigator.onLine;
+      badge.textContent = offline ? 'SIN CONEXIÓN' : 'EN LÍNEA';
+      badge.dataset.state = offline ? 'offline' : 'online';
+    };
+
+    window.addEventListener('online', updateStatus);
+    window.addEventListener('offline', updateStatus);
+    updateStatus();
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js')
+        .then(() => {
+          if (badge) badge.dataset.pwa = 'ready';
+        })
+        .catch(() => {
+          if (badge) badge.dataset.pwa = 'unavailable';
+        });
+    }
+  }
+
+  // Accesibilidad: permite acariciar la mascota con Enter o barra espaciadora.
+  const petMover = document.getElementById('pet-mover');
+  petMover.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      petMover.click();
+    }
+  });
+
   // Desgaste natural cada 20 segundos para que las barras bajen y cambie el estado a triste si lo descuidas
   setInterval(() => {
+    // No penalizar a la criatura mientras la aplicación está en segundo plano.
+    if (document.hidden) return;
+
     state.hunger = Math.max(0, state.hunger - 2);
     if (state.hunger < 25) {
       state.hp = Math.max(5, state.hp - 2);
@@ -431,5 +571,6 @@
     render();
   }, 20000);
 
+  initPwaStatus();
   render();
 })();

@@ -1,4 +1,4 @@
-import * as THREE from 'three';
+import * as THREE from './vendor/three.module.js';
 import { crearCuadrupedo, tiene3D } from './quadrupedo.js';
 
 const contenedor = document.getElementById('pet3d');
@@ -19,7 +19,18 @@ function webglDisponible() {
   } catch (e) { return false; }
 }
 
-if (contenedor && webglDisponible()) iniciar();
+if (contenedor && webglDisponible()) {
+  try {
+    iniciar();
+  } catch (error) {
+    contenedor.classList.remove('activo');
+    contenedor.replaceChildren();
+    if (sprite) sprite.style.display = '';
+    console.warn('MONSTER-CO: no se pudo iniciar WebGL; se usa el sprite 2D.', error);
+  }
+} else if (sprite) {
+  sprite.style.display = '';
+}
 
 function iniciar() {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
@@ -56,9 +67,24 @@ function iniciar() {
   let animActual = 'idle';
   let tAnim = 0;
   let miraIzq = false;
+  let animationFrameId = null;
+  let visible = !document.hidden;
+
+  function liberarMonsterAnterior() {
+    if (!monster) return;
+    escena.remove(monster.grupo);
+    monster.grupo.traverse((objeto) => {
+      if (objeto.geometry) objeto.geometry.dispose();
+      if (objeto.material) {
+        const materiales = Array.isArray(objeto.material) ? objeto.material : [objeto.material];
+        materiales.forEach((material) => material.dispose());
+      }
+    });
+    monster = null;
+  }
 
   function montar() {
-    if (monster) { escena.remove(monster.grupo); monster = null; }
+    liberarMonsterAnterior();
     const est = estado();
     const id = est ? est.species : 'leopardo';
     if (tiene3D(id)) {
@@ -69,6 +95,8 @@ function iniciar() {
     // Sin modelo 3D para esta especie: vuelve el sprite SVG
     contenedor.classList.toggle('activo', !!monster);
     if (sprite) sprite.style.display = monster ? 'none' : '';
+    if (monster) iniciarBucle();
+    else detenerBucle();
   }
   montar();
 
@@ -79,12 +107,11 @@ function iniciar() {
   };
 
   const reloj = new THREE.Clock();
-  let visible = true;
-  document.addEventListener('visibilitychange', () => { visible = !document.hidden; });
 
   function bucle() {
-    requestAnimationFrame(bucle);
+    animationFrameId = null;
     if (!visible || !monster) return;
+
     const dt = reloj.getDelta();
     tAnim += dt;
     const est = estado();
@@ -94,6 +121,33 @@ function iniciar() {
       tAnim = 0;
     }
     renderer.render(escena, camara);
+    animationFrameId = requestAnimationFrame(bucle);
   }
-  bucle();
+
+  function iniciarBucle() {
+    if (visible && monster && animationFrameId === null) {
+      animationFrameId = requestAnimationFrame(bucle);
+    }
+  }
+
+  function detenerBucle() {
+    if (animationFrameId !== null) {
+      cancelAnimationFrame(animationFrameId);
+      animationFrameId = null;
+    }
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    visible = !document.hidden;
+    if (visible) iniciarBucle();
+    else detenerBucle();
+  });
+
+  window.addEventListener('pagehide', detenerBucle);
+  // Si el navegador restaura la página desde BFCache, reanudar el render.
+  window.addEventListener('pageshow', () => {
+    visible = !document.hidden;
+    if (visible) iniciarBucle();
+  });
+
 }
