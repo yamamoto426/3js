@@ -158,7 +158,7 @@ export function crearCuadrupedo(id, { stage = 1 } = {}) {
       -r * 0.18, r * 1.02, lado * r * 0.55
     )));
   }
-  if (e.crestа || e.cresta) {
+  if (e.cresta) {
     const crestaMat = mat(e.cresta || 0x84a96b);
     for (let i = 0; i < 3; i++) {
       cabeza.add(malla(new THREE.ConeGeometry(0.09, 0.2, 5), crestaMat,
