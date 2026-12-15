@@ -1,11 +1,11 @@
 {
-  "name": "MONSTER-CO v4.1 — Mundo de criaturas",
+  "name": "MONSTER-CO v5.0 — Creature Lab",
   "short_name": "MONSTER-CO",
   "description": "Colecciona, cuida y entrena criaturas originales inspiradas en los biomas colombianos.",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#f7f3e7",
-  "theme_color": "#174536",
+  "background_color": "#101827",
+  "theme_color": "#101827",
   "orientation": "portrait",
   "icons": [
     {
