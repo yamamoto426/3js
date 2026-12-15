@@ -40,12 +40,15 @@ self.addEventListener('fetch', (event) => {
 
   event.respondWith(
     fetch(request).catch(async () => {
-      const cached = await caches.match(request);
+      // Consultar únicamente la caché de esta aplicación, no las cachés
+      // de otras aplicaciones alojadas en el mismo origen.
+      const appCache = await caches.open(CACHE_NAME);
+      const cached = await appCache.match(request);
       if (cached) return cached;
 
       if (request.mode === 'navigate') {
         const appShell = new URL('./index.html', self.registration.scope).href;
-        const fallback = await caches.match(appShell);
+        const fallback = await appCache.match(appShell);
         if (fallback) return fallback;
       }
 
