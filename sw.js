@@ -4,7 +4,7 @@ const ASSETS = [
   './index.html',
   './manifest.json',
   './src/css/style.css?v=4.3',
-  './src/js/app.js?v=4.3',
+  './src/js/app.js?v=4.4',
   './src/js/three/scene3d.js',
   './src/js/three/quadrupedo.js',
   './src/js/three/vendor/three.module.js',
