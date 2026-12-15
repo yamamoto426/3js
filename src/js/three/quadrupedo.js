@@ -31,6 +31,39 @@ export const ESPECIES_3D = {
     cuerpo: 0x18181b, mancha: 0xfacc15, panza: 0x52525b, pata: 0x18181b,
     largo: 0.65, grosor: 0.56, patas: 0.45, cabezaR: 0.46, hocico: 0.22,
     orejas: 'redondas', anteojos: true, cola: null
+  },
+  fuegoreal: {
+    cuerpo: 0xf97316, mancha: 0x991b1b, panza: 0xfef3c7,
+    largo: 0.72, grosor: 0.43, patas: 0.58, cabezaR: 0.43, hocico: 0.2,
+    orejas: 'conicas', cuernos: true, cresta: 0xdc2626,
+    cola: { segmentos: 3, largoSeg: 0.3, grosor: 0.08, puntaOscura: true }
+  },
+  verdiluz: {
+    cuerpo: 0x22c55e, mancha: 0x0f766e, panza: 0xecfccb,
+    largo: 0.58, grosor: 0.34, patas: 0.45, cabezaR: 0.35, hocico: 0.15,
+    orejas: 'conicas', alas: true, cresta: 0xa3e635, escala: 0.92,
+    cola: { segmentos: 2, largoSeg: 0.28, grosor: 0.045, puntaOscura: false }
+  },
+  musgolar: {
+    cuerpo: 0x365b42, mancha: 0x1f3b2d, panza: 0xb7c99b,
+    largo: 0.8, grosor: 0.62, patas: 0.42, cabezaR: 0.48, hocico: 0.24,
+    orejas: 'redondas', placas: true, cresta: 0x84a96b, cola: null
+  },
+  crabrasa: {
+    cuerpo: 0xea580c, mancha: 0x9a3412, panza: 0xfde68a,
+    largo: 0.7, grosor: 0.5, patas: 0.38, cabezaR: 0.38, hocico: 0.14,
+    orejas: 'pequenas', pinzas: true, cola: null
+  },
+  aquadrilo: {
+    cuerpo: 0x0891b2, mancha: 0x164e63, panza: 0xcffafe,
+    largo: 0.78, grosor: 0.42, patas: 0.46, cabezaR: 0.43, hocico: 0.23,
+    orejas: 'conicas', aletas: true, cresta: 0x67e8f9,
+    cola: { segmentos: 3, largoSeg: 0.34, grosor: 0.075, puntaOscura: false }
+  },
+  capiflor: {
+    cuerpo: 0xb77936, mancha: 0x704522, panza: 0xf5deb3,
+    largo: 0.82, grosor: 0.5, patas: 0.4, cabezaR: 0.4, hocico: 0.27,
+    orejas: 'pequenas', hojas: true, cola: null
   }
 };
 
@@ -119,7 +152,60 @@ export function crearCuadrupedo(id, { stage = 1 } = {}) {
       cabeza.add(aro);
     }
   }
+  if (e.cuernos) {
+    [-1, 1].forEach((lado) => cabeza.add(malla(
+      new THREE.ConeGeometry(0.095, 0.28, 6), mMancha,
+      -r * 0.18, r * 1.02, lado * r * 0.55
+    )));
+  }
+  if (e.cresta) {
+    const crestaMat = mat(e.cresta || 0x84a96b);
+    for (let i = 0; i < 3; i++) {
+      cabeza.add(malla(new THREE.ConeGeometry(0.09, 0.2, 5), crestaMat,
+        -r * 0.35 + i * 0.17, r * 0.9, 0));
+    }
+  }
   grupo.add(cabeza);
+
+  // Apéndices de especie: alas, aletas, pinzas y placas dorsales.
+  if (e.alas || e.aletas) {
+    const apendice = mat(e.mancha);
+    [-1, 1].forEach((lado) => {
+      const ala = malla(new THREE.SphereGeometry(0.24, 8, 6), apendice,
+        -0.05, torsoY + 0.12, lado * (e.grosor + 0.18));
+      ala.scale.set(1.25, 0.18, 1.8);
+      ala.rotation.x = lado * 0.2;
+      grupo.add(ala);
+    });
+  }
+  if (e.pinzas) {
+    [-1, 1].forEach((lado) => {
+      const brazo = malla(new THREE.CylinderGeometry(0.055, 0.07, 0.34, 7), mMancha,
+        cabezaX * 0.35, caderaY + 0.16, lado * (e.grosor + 0.18));
+      brazo.rotation.z = -0.55;
+      grupo.add(brazo);
+      const pinza = malla(new THREE.TorusGeometry(0.12, 0.055, 6, 8, Math.PI * 1.45), mCuerpo,
+        cabezaX * 0.48, caderaY + 0.34, lado * (e.grosor + 0.24));
+      pinza.rotation.y = lado * 0.4;
+      grupo.add(pinza);
+    });
+  }
+  if (e.placas) {
+    for (let i = 0; i < 5; i++) {
+      grupo.add(malla(new THREE.ConeGeometry(0.13, 0.25, 5), mMancha,
+        0.34 - i * 0.17, torsoY + e.grosor * 0.75, 0));
+    }
+  }
+  if (e.hojas) {
+    const hojaMat = mat(0x65a30d);
+    [-1, 1].forEach((lado) => {
+      const hoja = malla(new THREE.SphereGeometry(0.18, 7, 5), hojaMat,
+        -0.1, torsoY + 0.35, lado * 0.28);
+      hoja.scale.set(0.45, 1.5, 0.25);
+      hoja.rotation.z = lado * -0.45;
+      grupo.add(hoja);
+    });
+  }
 
   // Patas (pivote en la cadera)
   const patas = [[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([x, z]) => {

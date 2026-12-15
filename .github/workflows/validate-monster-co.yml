@@ -1,0 +1,64 @@
+name: Validate MONSTER-CO
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches:
+      - feature/monster-co-v4-1-creatures
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check classic JavaScript
+        run: node --check src/js/app.js
+
+      - name: Check ES modules
+        shell: bash
+        run: |
+          node --input-type=module --check < src/js/three/scene3d.js
+          node --input-type=module --check < src/js/three/quadrupedo.js
+
+      - name: Validate PWA manifest
+        run: node -e "JSON.parse(require('node:fs').readFileSync('manifest.json', 'utf8')); console.log('manifest.json válido')"
+
+      - name: Verify v4.1 creature registry
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const app = fs.readFileSync('src/js/app.js', 'utf8');
+          const models = fs.readFileSync('src/js/three/quadrupedo.js', 'utf8');
+          const species = ['fuegoreal', 'verdiluz', 'musgolar', 'crabrasa', 'aquadrilo', 'capiflor'];
+          const missing = species.filter(name =>
+            !app.toLowerCase().includes(name) || !models.toLowerCase().includes(name)
+          );
+          if (missing.length) {
+            console.error('Especies ausentes en el registro:', missing.join(', '));
+            process.exit(1);
+          }
+          console.log('Registro de las seis criaturas: correcto');
+          NODE
+
+      - name: Package non-deploy preview artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: monster-co-v4.1-preview
+          path: |
+            index.html
+            manifest.json
+            sw.js
+            src/
+          if-no-files-found: error
+          retention-days: 7

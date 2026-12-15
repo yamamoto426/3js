@@ -13,7 +13,13 @@
     titi:      { name: 'TITI',         biome: 'amazonia', biomeLabel: 'AMAZONIA', props: [scp(0x1F33A), scp(0x1F34C), scp(0x1F33F)] },
     conejo:    { name: 'CONEJO',       biome: 'llanos',   biomeLabel: 'LLANOS',   props: [scp(0x1F33E), scp(0x1F305), scp(0x1F33B)] },
     pinscher:  { name: 'PINSCHER',     biome: 'andina',   biomeLabel: 'ANDINA',   props: [scp(0x1FAA8), scp(0x1F3E0), scp(0x1F332)] },
-    pitbull:   { name: 'PITBULL',      biome: 'pacifica', biomeLabel: 'PACIFICA', props: [scp(0x1FAB5), scp(0x1F30A), scp(0x1F33F)] }
+    pitbull:   { name: 'PITBULL',      biome: 'pacifica', biomeLabel: 'PACIFICA', props: [scp(0x1FAB5), scp(0x1F30A), scp(0x1F33F)] },
+    fuegoreal: { name: 'FUEGOREAL',    biome: 'llanos',   biomeLabel: 'LLANOS',   props: [scp(0x1F525), scp(0x1F33E), scp(0x2728)] },
+    verdiluz:  { name: 'VERDILUZ',     biome: 'amazonia', biomeLabel: 'AMAZONIA', props: [scp(0x1F33F), scp(0x1F426), scp(0x2728)] },
+    musgolar:  { name: 'MUSGOLAR',     biome: 'andina',   biomeLabel: 'ANDINA',   props: [scp(0x1F332), scp(0x1F343), scp(0x1FAA8)] },
+    crabrasa:  { name: 'CRABRASA',     biome: 'caribe',   biomeLabel: 'CARIBE',   props: [scp(0x1F980), scp(0x1F525), scp(0x1F30A)] },
+    aquadrilo: { name: 'AQUADRILO',    biome: 'pacifica', biomeLabel: 'PACIFICA', props: [scp(0x1F30A), scp(0x1F4A7), scp(0x1F41F)] },
+    capiflor:  { name: 'CAPIFLOR',     biome: 'amazonia', biomeLabel: 'AMAZONIA', props: [scp(0x1F33C), scp(0x1F343), scp(0x1F4A7)] }
   };
 
   const STAGE_NAMES = ['FASE 1: CRIA', 'FASE 2: JUVENIL', 'FASE 3: ADULTO', 'FASE 4: APEX'];
@@ -165,6 +171,30 @@
       bodyColor = '#78350f';
       ears = '<circle cx="28" cy="38" r="7" fill="#f8fafc"/><circle cx="68" cy="38" r="7" fill="#f8fafc"/>';
       detail = '<ellipse cx="48" cy="44" rx="12" ry="9" fill="#fde68a"/>';
+    } else if (speciesKey === 'fuegoreal') {
+      bodyColor = '#f97316';
+      ears = '<polygon points="28,34 35,10 45,31" fill="#dc2626"/><polygon points="68,34 61,10 51,31" fill="#dc2626"/>';
+      detail = '<path d="M48 28 L54 39 L48 47 L42 39 Z" fill="#facc15"/>';
+    } else if (speciesKey === 'verdiluz') {
+      bodyColor = '#16a34a';
+      ears = '<path d="M28 35 Q8 8 42 28 Z" fill="#22c55e"/><path d="M68 35 Q88 8 54 28 Z" fill="#22c55e"/>';
+      detail = '<path d="M48 50 Q35 39 34 52 Q41 61 48 55 Q55 61 62 52 Q61 39 48 50" fill="#bef264"/>';
+    } else if (speciesKey === 'musgolar') {
+      bodyColor = '#365b42';
+      ears = '<circle cx="30" cy="27" r="10" fill="#365b42"/><circle cx="66" cy="27" r="10" fill="#365b42"/>';
+      detail = '<path d="M28 58 Q48 43 68 58" stroke="#a3c77a" stroke-width="5" fill="none"/><circle cx="48" cy="27" r="5" fill="#a3c77a"/>';
+    } else if (speciesKey === 'crabrasa') {
+      bodyColor = '#ea580c';
+      ears = '<path d="M27 40 L12 25 L10 13 L20 24 L34 31" stroke="#dc2626" stroke-width="6" fill="none"/><path d="M69 40 L84 25 L86 13 L76 24 L62 31" stroke="#dc2626" stroke-width="6" fill="none"/>';
+      detail = '<path d="M36 63 L25 76 M60 63 L71 76" stroke="#facc15" stroke-width="5" stroke-linecap="round"/>';
+    } else if (speciesKey === 'aquadrilo') {
+      bodyColor = '#0891b2';
+      ears = '<path d="M29 35 L18 17 L39 29 Z" fill="#38bdf8"/><path d="M67 35 L78 17 L57 29 Z" fill="#38bdf8"/>';
+      detail = '<path d="M48 23 L56 36 L48 48 L40 36 Z" fill="#67e8f9"/>';
+    } else if (speciesKey === 'capiflor') {
+      bodyColor = '#b77936';
+      ears = '<circle cx="31" cy="28" r="8" fill="#8b5e34"/><circle cx="65" cy="28" r="8" fill="#8b5e34"/>';
+      detail = '<path d="M48 20 Q42 9 36 19 Q41 29 48 24 Q55 29 60 19 Q54 9 48 20" fill="#84cc16"/>';
     } else if (speciesKey === 'pinscher' || speciesKey === 'pitbull') {
       bodyColor = speciesKey === 'pitbull' ? '#64748b' : '#292524';
       ears = '<polygon points="30,32 34,14 43,28" fill="#1c1917"/><polygon points="66,32 62,14 53,28" fill="#1c1917"/>';
