@@ -158,10 +158,9 @@ function crearCriaturaEspecial(id, stage) {
       g.add(leg);
     }
   }
-  let clock=0;
-  return { grupo:g, mirar:()=>{}, duracion:()=>1,
+  g.rotation.y = DERECHA;
+  return { grupo:g, mirar:(izq)=>{ g.rotation.y = izq ? IZQUIERDA : DERECHA; }, duracion:()=>1,
     actualizar(anim,t,tiempo,animo){
-      clock=tiempo;
       g.position.y=Math.sin(tiempo*2.2)*0.035 + (anim==='entrenar'?Math.abs(Math.sin(t*12))*0.15:0);
       if(head) { head.rotation.z=animo==='triste'?-0.12:Math.sin(tiempo*1.3)*0.025; }
       (g.userData.wings||[]).forEach((w)=>{w.rotation.z=w.userData.side*(Math.sin(tiempo*5)*0.12+(anim==='entrenar'?0.5:0));});
