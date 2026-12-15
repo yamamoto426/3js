@@ -4,15 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#174536" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self';" />
   <meta name="description" content="Cuida, entrena y descubre criaturas inspiradas en la fauna colombiana." />
   <title>MONSTER-CO v4.0 — Aventura salvaje</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="stylesheet" href="src/css/style.css?v=4.3" />
-  <script type="importmap">
-  {
-    "imports": { "three": "./src/js/three/vendor/three.module.js" }
-  }
-  </script>
 </head>
 <body>
   <main class="device-frame">
@@ -59,7 +55,7 @@
       </div>
       <div class="secondary-grid">
         <button id="btn-dex" class="sec-btn" type="button">&#x1F3C6; MONSTERDEX</button>
-        <button id="btn-connect" class="sec-btn" type="button">&#x1F4E1; ARENA</button>
+        <button id="btn-connect" class="sec-btn" type="button">&#x1F4E1; ARENA LOCAL</button>
       </div>
     </section>
 
@@ -100,22 +96,22 @@
   <div id="modal-connect" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="connect-title">
     <div class="modal-card">
       <div class="modal-head">
-        <h3 id="connect-title">&#x1F4E1; ARENA DE ENTRENAMIENTO</h3>
+        <h3 id="connect-title">&#x1F4E1; SIMULADOR DE ARENA LOCAL</h3>
         <button id="close-connect" class="close-btn" type="button" aria-label="Cerrar arena">Cerrar</button>
       </div>
       <div style="background:#edf3e5;border:1px solid #dce4d2;border-radius:12px;padding:12px;text-align:center;margin-bottom:12px;">
-        <div style="font-size:10px;color:#718276;">CÓDIGO LOCAL DE SALA</div>
+        <div style="font-size:10px;color:#718276;">CÓDIGO VISUAL LOCAL · NO CONECTA JUGADORES</div>
         <div id="room-code" style="font-size:18px;font-weight:bold;margin:4px 0;">MCO-0000</div>
       </div>
       <div style="display:flex;gap:8px;margin-bottom:10px;">
-        <input id="rival-input" placeholder="Código rival" aria-label="Código rival" style="flex:1;border:1px solid #dce4d2;border-radius:8px;padding:9px;font-size:12px;" />
-        <button id="btn-duel" type="button" style="color:#fff;border:0;padding:8px 12px;cursor:pointer;">DUELO</button>
+        <input id="rival-input" placeholder="Nombre del rival (simulado)" aria-label="Nombre del rival para la simulación" style="flex:1;border:1px solid #dce4d2;border-radius:8px;padding:9px;font-size:12px;" />
+        <button id="btn-duel" type="button" style="color:#fff;border:0;padding:8px 12px;cursor:pointer;">SIMULAR DUELO</button>
       </div>
-      <button id="btn-arena" type="button" style="width:100%;color:#fff;border:0;padding:11px;cursor:pointer;">ENTRENAR EN ARENA (+40 XP)</button>
+      <button id="btn-arena" type="button" style="width:100%;color:#fff;border:0;padding:11px;cursor:pointer;">ENTRENAR EN ARENA · SIMULACIÓN (+40 XP)</button>
     </div>
   </div>
 
-  <script src="src/js/app.js?v=4.3"></script>
+  <script src="src/js/app.js?v=4.4"></script>
   <script type="module" src="src/js/three/scene3d.js"></script>
 </body>
 </html>
