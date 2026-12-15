@@ -1,4 +1,4 @@
-import * as THREE from 'three';
+import * as THREE from './vendor/three.module.js';
 
 const DERECHA = -Math.PI / 2.6;               // de frente a la camara, mirando a la derecha
 const IZQUIERDA = -(Math.PI - Math.PI / 2.6); // de frente a la camara, mirando a la izquierda
