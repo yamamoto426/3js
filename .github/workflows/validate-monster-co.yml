@@ -1,11 +1,11 @@
-name: Validate MONSTER-CO
+name: Validate MONSTER-CO v5.0
 
 on:
   pull_request:
     branches: [main]
   push:
     branches:
-      - feature/monster-co-v4-1-creatures
+      - redesign/monster-co-v5-full-visual
 
 permissions:
   contents: read
@@ -34,27 +34,31 @@ jobs:
       - name: Validate PWA manifest
         run: node -e "JSON.parse(require('node:fs').readFileSync('manifest.json', 'utf8')); console.log('manifest.json válido')"
 
-      - name: Verify v4.1 creature registry
+      - name: Verify complete 3D creature registry
         run: |
           node <<'NODE'
           const fs = require('node:fs');
           const app = fs.readFileSync('src/js/app.js', 'utf8');
           const models = fs.readFileSync('src/js/three/quadrupedo.js', 'utf8');
-          const species = ['fuegoreal', 'verdiluz', 'musgolar', 'crabrasa', 'aquadrilo', 'capiflor'];
+          const species = [
+            'leopardo', 'oso', 'condor', 'guacamaya', 'capibara', 'loro',
+            'titi', 'conejo', 'pinscher', 'pitbull', 'fuegoreal', 'verdiluz',
+            'musgolar', 'crabrasa', 'aquadrilo', 'capiflor'
+          ];
           const missing = species.filter(name =>
-            !app.toLowerCase().includes(name) || !models.toLowerCase().includes(name)
+            !app.includes(name) || !new RegExp('^\\s*' + name + ':\\s*\\{', 'm').test(models)
           );
           if (missing.length) {
-            console.error('Especies ausentes en el registro:', missing.join(', '));
+            console.error('Criaturas sin modelo 3D registrado:', missing.join(', '));
             process.exit(1);
           }
-          console.log('Registro de las seis criaturas: correcto');
+          console.log('Registro 3D completo: 16/16 criaturas');
           NODE
 
       - name: Package non-deploy preview artifact
         uses: actions/upload-artifact@v4
         with:
-          name: monster-co-v4.1-preview
+          name: monster-co-v5.0-preview
           path: |
             index.html
             manifest.json
