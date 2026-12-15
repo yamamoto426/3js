@@ -487,6 +487,9 @@
 
   // Desgaste natural cada 20 segundos para que las barras bajen y cambie el estado a triste si lo descuidas
   setInterval(() => {
+    // No penalizar a la criatura mientras la aplicación está en segundo plano.
+    if (document.hidden) return;
+
     state.hunger = Math.max(0, state.hunger - 2);
     if (state.hunger < 25) {
       state.hp = Math.max(5, state.hp - 2);
