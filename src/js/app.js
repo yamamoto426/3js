@@ -509,7 +509,7 @@
     state.coins += 25;
     setTemporaryMood('happy', 2200);
     logMsg(label + ' Victoria simulada. +40 XP y +25 monedas.');
-    document.getElementById('modal-connect').classList.remove('open');
+    closeModal('modal-connect');
     gainXP(40);
   }
 
