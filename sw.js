@@ -1,10 +1,10 @@
-const CACHE_NAME = 'monster-co-premium-v1';
+const CACHE_NAME = 'monster-co-premium-v5';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './src/css/style.css?v=4.4',
-  './src/js/app.js?v=4.5',
+  './src/css/style.css?v=5.0',
+  './src/js/app.js?v=5.0',
   './src/js/three/scene3d.js',
   './src/js/three/quadrupedo.js',
   './src/js/three/vendor/three.module.js',
