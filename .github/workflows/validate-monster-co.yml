@@ -40,19 +40,29 @@ jobs:
           const fs = require('node:fs');
           const app = fs.readFileSync('src/js/app.js', 'utf8');
           const models = fs.readFileSync('src/js/three/quadrupedo.js', 'utf8');
-          const species = [
+          const expected = [
             'leopardo', 'oso', 'condor', 'guacamaya', 'capibara', 'loro',
             'titi', 'conejo', 'pinscher', 'pitbull', 'fuegoreal', 'verdiluz',
             'musgolar', 'crabrasa', 'aquadrilo', 'capiflor'
           ];
-          const missing = species.filter(name =>
-            !app.includes(name) || !new RegExp('^\\s*' + name + ':\\s*\\{', 'm').test(models)
-          );
-          if (missing.length) {
-            console.error('Criaturas sin modelo 3D registrado:', missing.join(', '));
+          const appBlock = app.match(/const SPECIES_DATA = \{([\s\S]*?)\n  \};/);
+          if (!appBlock) throw new Error('No se encontró SPECIES_DATA');
+          const appSpecies = [...appBlock[1].matchAll(/^\s{4}([a-z]+):\s*\{/gm)].map(m => m[1]);
+          const modelBlock = models.match(/export const ESPECIES_3D = \{([\s\S]*?)\n\};/);
+          if (!modelBlock) throw new Error('No se encontró ESPECIES_3D');
+          const modelSpecies = [...modelBlock[1].matchAll(/^\s{2}([a-z]+):\s*\{/gm)].map(m => m[1]);
+          const specialBlock = models.match(/new Set\(\[([^\]]+)\]\)/);
+          if (!specialBlock) throw new Error('No se encontró el registro de especies especiales');
+          const specialSpecies = [...specialBlock[1].matchAll(/'([a-z]+)'/g)].map(m => m[1]);
+          const allModels = new Set([...modelSpecies, ...specialSpecies]);
+          const missingApp = expected.filter(id => !appSpecies.includes(id));
+          const unexpectedApp = appSpecies.filter(id => !expected.includes(id));
+          const missingModels = expected.filter(id => !allModels.has(id));
+          if (missingApp.length || unexpectedApp.length || missingModels.length) {
+            console.error({ missingApp, unexpectedApp, missingModels });
             process.exit(1);
           }
-          console.log('Registro 3D completo: 16/16 criaturas');
+          console.log('Registro de juego y modelos 3D: 16/16 especies');
           NODE
 
       - name: Package non-deploy preview artifact
