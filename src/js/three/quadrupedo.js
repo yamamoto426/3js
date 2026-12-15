@@ -67,7 +67,8 @@ export const ESPECIES_3D = {
   }
 };
 
-export const tiene3D = (id) => id in ESPECIES_3D;
+const ESPECIES_ESPECIALES_3D = new Set(['condor', 'guacamaya', 'loro', 'titi', 'conejo']);
+export const tiene3D = (id) => id in ESPECIES_3D || ESPECIES_ESPECIALES_3D.has(id);
 
 const mat = (color, extra = {}) =>
   new THREE.MeshStandardMaterial({ color, flatShading: true, roughness: 0.8, metalness: 0.05, ...extra });
@@ -79,7 +80,98 @@ function malla(geo, material, x = 0, y = 0, z = 0) {
   return m;
 }
 
+
+function crearCriaturaEspecial(id, stage) {
+  const aves = {
+    condor: { cuerpo:0x303944, pecho:0xe5e7eb, ala:0x171d27, pico:0xf2b84b, cresta:0xb91c1c, cola:0x252b35 },
+    guacamaya: { cuerpo:0xe43d30, pecho:0xf4d34f, ala:0x168b58, pico:0x252525, cresta:0x2585cf, cola:0x1e8b59 },
+    loro: { cuerpo:0x28a745, pecho:0xf3d34a, ala:0x16834a, pico:0xf28c28, cresta:0x1676c5, cola:0x20a65a }
+  };
+  const mamiferos = {
+    titi: { cuerpo:0x8b542f, cara:0xf0d5ad, oreja:0x4b2d25 },
+    conejo: { cuerpo:0xe8e1d7, cara:0xf8c8d0, oreja:0xe9a5b2 }
+  };
+  const data = aves[id] || mamiferos[id];
+  if (!data) return null;
+  const g = new THREE.Group();
+  g.scale.setScalar(0.82 + stage * 0.1);
+  const material = (c, extra={}) => mat(c, extra);
+  const body = material(data.cuerpo), light = material(data.pecho || data.cara);
+  const dark = material(data.ala || data.oreja || 0x4b2d25);
+  const eye = material(0x101827, { roughness:0.25 });
+  const sphere = (parent, sx, sy, sz, x,y,z,m) => {
+    const mesh = malla(new THREE.SphereGeometry(1,12,10),m,x,y,z);
+    mesh.scale.set(sx,sy,sz); parent.add(mesh); return mesh;
+  };
+  let head;
+  if (aves[id]) {
+    // Silueta aviar: pecho redondeado, cuello, cabeza, pico, alas articuladas y cola plumada.
+    sphere(g,0.48,0.62,0.38,0,0.82,0,body);
+    sphere(g,0.38,0.42,0.34,0,0.72,0.24,light);
+    head = new THREE.Group(); head.position.set(0,1.43,0.08); g.add(head);
+    sphere(head,0.34,0.34,0.32,0,0,0,body);
+    sphere(head,0.12,0.09,0.12,0.02,-0.13,0.28,light);
+    const beak = malla(new THREE.ConeGeometry(id === 'condor' ? 0.13 : 0.12,0.34,6),material(data.pico),0,-0.12,0.39);
+    beak.rotation.x=Math.PI/2; head.add(beak);
+    [-1,1].forEach(side=>{
+      sphere(head,0.055,0.07,0.045,side*0.2,0.04,0.27,eye);
+      const wing = new THREE.Group(); wing.position.set(side*0.38,0.92,0);
+      sphere(wing,0.18,0.46,0.12,0,-0.02,0,dark).rotation.z=side*0.22;
+      for(let i=0;i<3;i++) sphere(wing,0.09,0.27,0.075,side*(0.08+i*0.08),-0.25,-0.015,material(data.cresta));
+      g.add(wing); wing.userData.side=side; (g.userData.wings ||= []).push(wing);
+    });
+    for(let i=0;i<5;i++){
+      const feather=sphere(g,0.09,0.42,0.07,-0.08+i*0.08,0.55,-0.43,material(data.cola));
+      feather.rotation.z=-0.35+i*0.17;
+    }
+    [-1,1].forEach(side=>{
+      const leg=malla(new THREE.CylinderGeometry(0.045,0.04,0.38,7),material(0x9b6b37),side*0.14,0.2,0.02);
+      g.add(leg);
+      for(let toe=-1;toe<=1;toe++) sphere(g,0.045,0.035,0.13,side*0.14+toe*0.07,0.03,0.13,material(0x9b6b37));
+    });
+    if(data.cresta) sphere(head,0.16,0.1,0.1,0,0.3,-0.02,material(data.cresta));
+  } else {
+    // Tití: máscara facial clara y cola larga; conejo: orejas altas con interior rosado.
+    sphere(g,0.43,0.46,0.34,0,0.62,0,body);
+    head = new THREE.Group(); head.position.set(0,1.18,0.12); g.add(head);
+    sphere(head,0.39,0.38,0.34,0,0,0,body);
+    sphere(head,0.25,0.22,0.12,0,-0.08,0.27,light);
+    [-1,1].forEach(side=>{
+      sphere(head,0.055,0.07,0.04,side*0.17,0.06,0.29,eye);
+      if(id==='titi'){
+        sphere(head,0.16,0.17,0.08,side*0.37,0.03,0,body);
+        sphere(head,0.1,0.11,0.04,side*0.39,0.03,0.06,light);
+      } else {
+        const ear=new THREE.Group(); ear.position.set(side*0.19,0.29,0);
+        const outer=malla(new THREE.CapsuleGeometry(0.105,0.48,4,8),body,0,0.27,0); outer.rotation.z=-side*0.12; ear.add(outer);
+        const inner=malla(new THREE.CapsuleGeometry(0.055,0.39,4,8),material(data.oreja),0,0.27,0.085); inner.rotation.z=-side*0.12; ear.add(inner);
+        head.add(ear); (g.userData.ears ||= []).push(ear);
+      }
+    });
+    if(id==='titi'){
+      const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(-0.25,0.55,-0.2),new THREE.Vector3(-0.62,0.25,-0.3),new THREE.Vector3(-0.82,0.55,-0.4),new THREE.Vector3(-1.0,0.9,-0.35)]);
+      const tail=malla(new THREE.TubeGeometry(curve,24,0.055,7,false),dark);
+      g.add(tail);
+    } else sphere(g,0.13,0.13,0.13,-0.45,0.62,-0.04,light);
+    for(let i=0;i<4;i++){
+      const leg=malla(new THREE.CapsuleGeometry(0.075,0.28,3,6),body,(i<2?-.25:.25),0.22,(i%2?-.22:.22));
+      g.add(leg);
+    }
+  }
+  g.rotation.y = DERECHA;
+  return { grupo:g, mirar:(izq)=>{ g.rotation.y = izq ? IZQUIERDA : DERECHA; }, duracion:()=>1,
+    actualizar(anim,t,tiempo,animo){
+      g.position.y=Math.sin(tiempo*2.2)*0.035 + (anim==='entrenar'?Math.abs(Math.sin(t*12))*0.15:0);
+      if(head) { head.rotation.z=animo==='triste'?-0.12:Math.sin(tiempo*1.3)*0.025; }
+      (g.userData.wings||[]).forEach((w)=>{w.rotation.z=w.userData.side*(Math.sin(tiempo*5)*0.12+(anim==='entrenar'?0.5:0));});
+      (g.userData.ears||[]).forEach((e,i)=>{e.rotation.z=Math.sin(tiempo*2+i)*0.025;});
+    }
+  };
+}
+
 export function crearCuadrupedo(id, { stage = 1 } = {}) {
+  const especial = crearCriaturaEspecial(id, stage);
+  if (especial) return especial;
   const e = ESPECIES_3D[id];
   if (!e) return null;
 

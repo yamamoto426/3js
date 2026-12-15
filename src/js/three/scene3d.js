@@ -34,16 +34,36 @@ if (contenedor && webglDisponible()) {
 
 function iniciar() {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  renderer.setSize(160, 150);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   contenedor.appendChild(renderer.domElement);
+
+  // El canvas sigue el tamaño real del contenedor en móviles y escritorio.
+  // Evita estirar un render fijo de 160x150 cuando el CSS cambia de escala.
+  const camaraAspecto = { width: 160, height: 150 };
+  function ajustarRender() {
+    const rect = contenedor.getBoundingClientRect();
+    const width = Math.max(1, Math.round(rect.width || 160));
+    const height = Math.max(1, Math.round(rect.height || 150));
+    if (width === camaraAspecto.width && height === camaraAspecto.height) return;
+    camaraAspecto.width = width;
+    camaraAspecto.height = height;
+    renderer.setSize(width, height, false);
+    camara.aspect = width / height;
+    camara.updateProjectionMatrix();
+  }
 
   const escena = new THREE.Scene();
   const camara = new THREE.PerspectiveCamera(35, 160 / 150, 0.1, 50);
   camara.position.set(0, 1.5, 5.2);
   camara.lookAt(0, 0.9, 0);
+  ajustarRender();
+  const resizeObserver = typeof ResizeObserver !== 'undefined'
+    ? new ResizeObserver(ajustarRender)
+    : null;
+  if (resizeObserver) resizeObserver.observe(contenedor);
+  else window.addEventListener('resize', ajustarRender, { passive: true });
 
   escena.add(new THREE.HemisphereLight(0xfff4d6, 0x1e293b, 0.9));
   const sol = new THREE.DirectionalLight(0xffffff, 1.6);
